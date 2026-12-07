@@ -1,0 +1,773 @@
+{
+    "name": "E2E Langfuse - scores and annotation queue",
+    "description": "Create Score, Find Scores, Create Annotation Queue Item, Delete Score.",
+    "flow": {
+        "41277540-fb7c-5da6-a782-db3017155037": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9": {
+            "type": "appmixer.langfuse.core.CreateTrace",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "41277540-fb7c-5da6-a782-db3017155037": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "41277540-fb7c-5da6-a782-db3017155037": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "014baed2-f0bb-5030-a96f-97053043df27": {
+                                            "variable": "$.41277540-fb7c-5da6-a782-db3017155037.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "environment": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-scores-{{{014baed2-f0bb-5030-a96f-97053043df27}}}",
+                                    "environment": "e2e"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b24c9c28-5494-5473-b4e0-8fbeb182d50d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "6446bbd6-b355-5f07-a322-b586c83cf122": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{6446bbd6-b355-5f07-a322-b586c83cf122}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9157d551-8d58-570c-824d-b94abf2b44fa": {
+            "type": "appmixer.langfuse.core.CreateScore",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "value": {},
+                                    "dataType": {},
+                                    "traceId": {
+                                        "9642eec9-56ef-5004-9ce0-94038f3e8a44": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "comment": {},
+                                    "environment": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-quality",
+                                    "value": "0.9",
+                                    "dataType": "NUMERIC",
+                                    "traceId": "{{{9642eec9-56ef-5004-9ce0-94038f3e8a44}}}",
+                                    "comment": "E2E score",
+                                    "environment": "e2e"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6505950b-0aae-5ae7-947f-3a7a6ae4af7e": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9157d551-8d58-570c-824d-b94abf2b44fa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9157d551-8d58-570c-824d-b94abf2b44fa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "0f8da803-0cb0-5581-9a56-50effc940781": {
+                                            "variable": "$.9157d551-8d58-570c-824d-b94abf2b44fa.out.id",
+                                            "functions": []
+                                        },
+                                        "6e179d2a-0450-51f3-a297-4ec6dc72e12c": {
+                                            "variable": "$.9157d551-8d58-570c-824d-b94abf2b44fa.out.value",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{0f8da803-0cb0-5581-9a56-50effc940781}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[0-9a-f-]{36}$"
+                                            },
+                                            {
+                                                "field": "{{{6e179d2a-0450-51f3-a297-4ec6dc72e12c}}}",
+                                                "assertion": "equal",
+                                                "expected": "0.9"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "a6414c55-b089-5ec4-abe7-a371f2d461fb": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9157d551-8d58-570c-824d-b94abf2b44fa": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "9157d551-8d58-570c-824d-b94abf2b44fa": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1d033877-592e-5b27-9372-6ccf4165adc3": {
+            "type": "appmixer.langfuse.core.FindScores",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "a6414c55-b089-5ec4-abe7-a371f2d461fb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "a6414c55-b089-5ec4-abe7-a371f2d461fb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "traceId": {
+                                        "9642eec9-56ef-5004-9ce0-94038f3e8a44": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-quality",
+                                    "traceId": "{{{9642eec9-56ef-5004-9ce0-94038f3e8a44}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "793f658d-8267-5264-afc7-2659bf715c4a": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1d033877-592e-5b27-9372-6ccf4165adc3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1d033877-592e-5b27-9372-6ccf4165adc3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "21065760-5b03-5931-b4d9-64146934a4e1": {
+                                            "variable": "$.1d033877-592e-5b27-9372-6ccf4165adc3.out.id",
+                                            "functions": []
+                                        },
+                                        "05fb3fab-fb1f-54d1-b33d-d975ef2257c1": {
+                                            "variable": "$.9157d551-8d58-570c-824d-b94abf2b44fa.out.id",
+                                            "functions": []
+                                        },
+                                        "fcc5c2cd-582c-5c7c-95cd-0aed75e3e362": {
+                                            "variable": "$.1d033877-592e-5b27-9372-6ccf4165adc3.out.dataType",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{21065760-5b03-5931-b4d9-64146934a4e1}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{05fb3fab-fb1f-54d1-b33d-d975ef2257c1}}}"
+                                            },
+                                            {
+                                                "field": "{{{fcc5c2cd-582c-5c7c-95cd-0aed75e3e362}}}",
+                                                "assertion": "equal",
+                                                "expected": "NUMERIC"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "18f64cec-23c3-5a4f-b76d-eb4999f0f755": {
+            "type": "appmixer.langfuse.core.MakeApiCall",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1d033877-592e-5b27-9372-6ccf4165adc3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1d033877-592e-5b27-9372-6ccf4165adc3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/public/annotation-queues",
+                                    "method": "GET",
+                                    "parameters": "{\"limit\":\"100\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "7292260b-a2fe-5b37-8c0b-270de5570436": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18f64cec-23c3-5a4f-b76d-eb4999f0f755": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18f64cec-23c3-5a4f-b76d-eb4999f0f755": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "842045db-96fc-5ae4-a36b-5e63cb2daeef": {
+                                            "variable": "$.18f64cec-23c3-5a4f-b76d-eb4999f0f755.out.statusCode",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{842045db-96fc-5ae4-a36b-5e63cb2daeef}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "277c5d6c-ba7d-531c-8a34-5e5d50943e5d": {
+            "type": "appmixer.langfuse.core.CreateAnnotationQueueItem",
+            "x": 2144,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "18f64cec-23c3-5a4f-b76d-eb4999f0f755": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "18f64cec-23c3-5a4f-b76d-eb4999f0f755": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "queueId": {
+                                        "959f88c9-4275-53d9-8578-1bbc60166e12": {
+                                            "variable": "$.18f64cec-23c3-5a4f-b76d-eb4999f0f755.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.data[?(@.name=='E2E Queue')].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "objectType": {},
+                                    "objectId": {
+                                        "aac8e69d-0f0b-5a65-b830-02988dd2a83c": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "status": {}
+                                },
+                                "lambda": {
+                                    "queueId": "{{{959f88c9-4275-53d9-8578-1bbc60166e12}}}",
+                                    "objectType": "TRACE",
+                                    "objectId": "{{{aac8e69d-0f0b-5a65-b830-02988dd2a83c}}}",
+                                    "status": "PENDING"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "eedd483f-230f-5039-9375-4967a56ef79d": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 2352,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "277c5d6c-ba7d-531c-8a34-5e5d50943e5d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "277c5d6c-ba7d-531c-8a34-5e5d50943e5d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "34008300-af0c-560f-99d3-e5fe54a779bc": {
+                                            "variable": "$.277c5d6c-ba7d-531c-8a34-5e5d50943e5d.out.objectId",
+                                            "functions": []
+                                        },
+                                        "428bfd58-ab27-569a-a3f3-12f4e249ced1": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        },
+                                        "5a4585ed-715f-5ea3-ba42-1c890b6ef4bd": {
+                                            "variable": "$.277c5d6c-ba7d-531c-8a34-5e5d50943e5d.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{34008300-af0c-560f-99d3-e5fe54a779bc}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{428bfd58-ab27-569a-a3f3-12f4e249ced1}}}"
+                                            },
+                                            {
+                                                "field": "{{{5a4585ed-715f-5ea3-ba42-1c890b6ef4bd}}}",
+                                                "assertion": "equal",
+                                                "expected": "PENDING"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "22995282-a320-5f17-987e-26deb3309162": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2560,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b24c9c28-5494-5473-b4e0-8fbeb182d50d": [
+                        "out"
+                    ],
+                    "6505950b-0aae-5ae7-947f-3a7a6ae4af7e": [
+                        "out"
+                    ],
+                    "793f658d-8267-5264-afc7-2659bf715c4a": [
+                        "out"
+                    ],
+                    "7292260b-a2fe-5b37-8c0b-270de5570436": [
+                        "out"
+                    ],
+                    "eedd483f-230f-5039-9375-4967a56ef79d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cfd8e96a-7f3a-5512-b79c-376a7ab8f6d0": {
+            "type": "appmixer.langfuse.core.MakeApiCall",
+            "x": 2768,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "22995282-a320-5f17-987e-26deb3309162": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "22995282-a320-5f17-987e-26deb3309162": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {
+                                        "ec52ef11-1e07-51f2-87b6-602cdbe06960": {
+                                            "variable": "$.277c5d6c-ba7d-531c-8a34-5e5d50943e5d.out.queueId",
+                                            "functions": []
+                                        },
+                                        "3d815901-0701-53ed-b744-936d6c5e751b": {
+                                            "variable": "$.277c5d6c-ba7d-531c-8a34-5e5d50943e5d.out.id",
+                                            "functions": []
+                                        }
+                                    },
+                                    "method": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/public/annotation-queues/{{{ec52ef11-1e07-51f2-87b6-602cdbe06960}}}/items/{{{3d815901-0701-53ed-b744-936d6c5e751b}}}",
+                                    "method": "DELETE"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "cd5f3b81-3cdd-5bcf-bfbd-c498a4e04715": {
+            "type": "appmixer.langfuse.core.DeleteScore",
+            "x": 2976,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cfd8e96a-7f3a-5512-b79c-376a7ab8f6d0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cfd8e96a-7f3a-5512-b79c-376a7ab8f6d0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "scoreId": {
+                                        "ad227013-14bf-520f-a761-be8fa2c990f5": {
+                                            "variable": "$.9157d551-8d58-570c-824d-b94abf2b44fa.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "scoreId": "{{{ad227013-14bf-520f-a761-be8fa2c990f5}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b392f815-df2a-551b-ba22-c1053e8547f7": {
+            "type": "appmixer.langfuse.core.DeleteTrace",
+            "x": 3184,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "cd5f3b81-3cdd-5bcf-bfbd-c498a4e04715": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "cd5f3b81-3cdd-5bcf-bfbd-c498a4e04715": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "traceId": {
+                                        "9642eec9-56ef-5004-9ce0-94038f3e8a44": {
+                                            "variable": "$.f0f9a7b5-62f6-5096-96a8-e5c9738e7ba9.out.traceId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "traceId": "{{{9642eec9-56ef-5004-9ce0-94038f3e8a44}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "bbbce85e-c438-5a2a-9db9-d21cf7724132": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 3392,
+            "y": 528,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b392f815-df2a-551b-ba22-c1053e8547f7": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "b392f815-df2a-551b-ba22-c1053e8547f7": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "31a818c9-5d5b-5c17-b1df-d6ddb9ef4c00": {
+                                            "variable": "$.22995282-a320-5f17-987e-26deb3309162.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Langfuse - scores and annotation queue",
+                                    "result": "{{{31a818c9-5d5b-5c17-b1df-d6ddb9ef4c00}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "d959dc52-4d09-57e8-8765-e3c719f98972": {
+            "x": 64,
+            "y": 784,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe project needs an annotation queue named **E2E Queue** (Langfuse > Human Annotation > New queue). The public API cannot delete a queue, so the flow reuses one instead of creating a queue per run. It removes its queue item through Make API Call.\n\nThe 1 minute Wait lets Langfuse store the trace and the score before they are read back: do not remove it."
+        }
+    }
+}

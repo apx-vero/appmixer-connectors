@@ -1,0 +1,571 @@
+{
+    "name": "E2E Langfuse - prompts",
+    "description": "Create Prompt, Get Prompt (compiled), Update Prompt Version labels, Find Prompts, Delete Prompt.",
+    "flow": {
+        "b4b40aa1-6c15-5f9a-81ea-f1b9872f42f4": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b8a1b0cc-e8d6-5749-8f34-aec5892c7be1": {
+            "type": "appmixer.langfuse.core.CreatePrompt",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b4b40aa1-6c15-5f9a-81ea-f1b9872f42f4": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b4b40aa1-6c15-5f9a-81ea-f1b9872f42f4": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "1b7e002f-79cb-51f1-ae40-df8a6999e25d": {
+                                            "variable": "$.b4b40aa1-6c15-5f9a-81ea-f1b9872f42f4.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "type": {},
+                                    "prompt": {},
+                                    "labels": {},
+                                    "tags": {},
+                                    "commitMessage": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-prompt-{{{1b7e002f-79cb-51f1-ae40-df8a6999e25d}}}",
+                                    "type": "text",
+                                    "prompt": "Hello {{name}}, your order {{order}} ships tomorrow.",
+                                    "labels": "production",
+                                    "tags": "e2e",
+                                    "commitMessage": "E2E test"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "73dc0aea-f7d6-57a8-a293-2f5c7cf75300": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b8a1b0cc-e8d6-5749-8f34-aec5892c7be1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b8a1b0cc-e8d6-5749-8f34-aec5892c7be1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "b019d232-3d79-5b60-a9f5-0f249b49bb80": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.version",
+                                            "functions": []
+                                        },
+                                        "26b42d0c-e01a-56b8-893e-05207487f7bd": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.type",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{b019d232-3d79-5b60-a9f5-0f249b49bb80}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            },
+                                            {
+                                                "field": "{{{26b42d0c-e01a-56b8-893e-05207487f7bd}}}",
+                                                "assertion": "equal",
+                                                "expected": "text"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0d6e0f55-f031-534c-aeb2-c9ea64c87300": {
+            "type": "appmixer.langfuse.core.GetPrompt",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "b8a1b0cc-e8d6-5749-8f34-aec5892c7be1": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "b8a1b0cc-e8d6-5749-8f34-aec5892c7be1": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "36a0d99d-c6d6-580e-a6d3-77e4918b0c28": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "variables": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{36a0d99d-c6d6-580e-a6d3-77e4918b0c28}}}",
+                                    "variables": "{\"name\":\"Ann\",\"order\":\"A-1\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "3c8004d7-abd9-5452-86f9-d632f5a71a21": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0d6e0f55-f031-534c-aeb2-c9ea64c87300": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0d6e0f55-f031-534c-aeb2-c9ea64c87300": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "ab737353-c6f8-5db1-acc4-5b83d0f59963": {
+                                            "variable": "$.0d6e0f55-f031-534c-aeb2-c9ea64c87300.out.text",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{ab737353-c6f8-5db1-acc4-5b83d0f59963}}}",
+                                                "assertion": "equal",
+                                                "expected": "Hello Ann, your order A-1 ships tomorrow."
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "24f9fb91-a160-5a96-9b68-043cdaa2eeb3": {
+            "type": "appmixer.langfuse.core.UpdatePromptVersion",
+            "x": 1104,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0d6e0f55-f031-534c-aeb2-c9ea64c87300": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0d6e0f55-f031-534c-aeb2-c9ea64c87300": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "36a0d99d-c6d6-580e-a6d3-77e4918b0c28": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "version": {},
+                                    "addLabels": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{36a0d99d-c6d6-580e-a6d3-77e4918b0c28}}}",
+                                    "version": 1,
+                                    "addLabels": "e2e-staging"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "889d3c84-607b-5768-8484-7844a736366d": {
+            "type": "appmixer.langfuse.core.GetPrompt",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "24f9fb91-a160-5a96-9b68-043cdaa2eeb3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "24f9fb91-a160-5a96-9b68-043cdaa2eeb3": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "36a0d99d-c6d6-580e-a6d3-77e4918b0c28": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "label": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{36a0d99d-c6d6-580e-a6d3-77e4918b0c28}}}",
+                                    "label": "e2e-staging"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e3cea8fa-45e2-534b-90f3-00de3df3976c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1520,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "889d3c84-607b-5768-8484-7844a736366d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "889d3c84-607b-5768-8484-7844a736366d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "8b7edb00-6cb3-527f-87cf-13ba46ce3a20": {
+                                            "variable": "$.889d3c84-607b-5768-8484-7844a736366d.out.version",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{8b7edb00-6cb3-527f-87cf-13ba46ce3a20}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d9f9edb8-b3e8-5e52-a9ae-166585b7b381": {
+            "type": "appmixer.langfuse.core.FindPrompts",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "889d3c84-607b-5768-8484-7844a736366d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "889d3c84-607b-5768-8484-7844a736366d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "36a0d99d-c6d6-580e-a6d3-77e4918b0c28": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{36a0d99d-c6d6-580e-a6d3-77e4918b0c28}}}",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "314554ea-2dd9-57e1-92ea-134d7bcf1e4b": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "d9f9edb8-b3e8-5e52-a9ae-166585b7b381": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "d9f9edb8-b3e8-5e52-a9ae-166585b7b381": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "da3fccb3-2b12-58d5-9778-78e7bf76e567": {
+                                            "variable": "$.d9f9edb8-b3e8-5e52-a9ae-166585b7b381.out.name",
+                                            "functions": []
+                                        },
+                                        "a84005d9-78e8-587e-9065-cc40ff2a8781": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        },
+                                        "d475d4d8-07d4-5362-a6ea-0b0e5aa8a5e2": {
+                                            "variable": "$.d9f9edb8-b3e8-5e52-a9ae-166585b7b381.out.productionVersion",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{da3fccb3-2b12-58d5-9778-78e7bf76e567}}}",
+                                                "assertion": "equal",
+                                                "expected": "{{{a84005d9-78e8-587e-9065-cc40ff2a8781}}}"
+                                            },
+                                            {
+                                                "field": "{{{d475d4d8-07d4-5362-a6ea-0b0e5aa8a5e2}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "49da06f7-e565-5fa6-a316-06aca96fde0b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 2144,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "73dc0aea-f7d6-57a8-a293-2f5c7cf75300": [
+                        "out"
+                    ],
+                    "3c8004d7-abd9-5452-86f9-d632f5a71a21": [
+                        "out"
+                    ],
+                    "e3cea8fa-45e2-534b-90f3-00de3df3976c": [
+                        "out"
+                    ],
+                    "314554ea-2dd9-57e1-92ea-134d7bcf1e4b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "ff74a310-d27a-507b-84f0-1f0c1aa056c6": {
+            "type": "appmixer.langfuse.core.DeletePrompt",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "49da06f7-e565-5fa6-a316-06aca96fde0b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "49da06f7-e565-5fa6-a316-06aca96fde0b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "36a0d99d-c6d6-580e-a6d3-77e4918b0c28": {
+                                            "variable": "$.b8a1b0cc-e8d6-5749-8f34-aec5892c7be1.out.name",
+                                            "functions": []
+                                        }
+                                    },
+                                    "allVersions": {}
+                                },
+                                "lambda": {
+                                    "name": "{{{36a0d99d-c6d6-580e-a6d3-77e4918b0c28}}}",
+                                    "allVersions": true
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d5659598-00f2-5b27-b917-d84fc2043df8": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2560,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ff74a310-d27a-507b-84f0-1f0c1aa056c6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "ff74a310-d27a-507b-84f0-1f0c1aa056c6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "fcc981e4-07ab-508f-90cf-a738996c40d2": {
+                                            "variable": "$.49da06f7-e565-5fa6-a316-06aca96fde0b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Langfuse - prompts",
+                                    "result": "{{{fcc981e4-07ab-508f-90cf-a738996c40d2}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    }
+}

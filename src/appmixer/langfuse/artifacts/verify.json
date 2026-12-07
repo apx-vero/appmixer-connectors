@@ -1,0 +1,52 @@
+{
+    "fixtures": {
+        "datasetName": { "from": "ListDatasets", "path": "name" },
+        "queueId": { "from": "ListAnnotationQueues", "path": "id" },
+        "promptName": { "from": "ListPrompts", "path": "name" },
+        "traceId": { "from": "FindObservations", "path": "traceId" }
+    },
+    "read": [
+        { "component": "ListDatasets" },
+        { "component": "ListAnnotationQueues" },
+        { "component": "ListPrompts" },
+        { "component": "FindObservations" },
+        { "component": "FindObservations", "inputs": { "rootOnly": true } },
+        { "component": "FindObservations", "inputs": { "traceId": "{traceId}" } },
+        { "component": "FindScores" },
+        { "component": "FindPrompts" },
+        { "component": "FindDatasetItems", "inputs": { "datasetName": "{datasetName}" } },
+        { "component": "GetPrompt", "inputs": { "name": "{promptName}" } }
+    ],
+    "roundtrip": [
+        {
+            "component": "CreatePrompt",
+            "input": "type",
+            "base": { "name": "appmixer-verify-roundtrip", "prompt": "[{\"role\":\"user\",\"content\":\"Hi {{name}}\"}]" },
+            "valueField": "type",
+            "cleanup": {
+                "component": "DeletePrompt",
+                "inputs": { "name": "appmixer-verify-roundtrip", "allVersions": true }
+            }
+        },
+        {
+            "component": "CreateDatasetItem",
+            "input": "status",
+            "base": { "datasetName": "{datasetName}", "input": "{\"question\":\"verify roundtrip\"}" },
+            "valueField": "status",
+            "cleanup": {
+                "component": "DeleteDatasetItem",
+                "inputs": { "itemId": "{id}" }
+            }
+        },
+        {
+            "component": "CreateAnnotationQueueItem",
+            "input": "status",
+            "base": { "queueId": "{queueId}", "objectType": "TRACE", "objectId": "{traceId}" },
+            "valueField": "status",
+            "cleanup": {
+                "component": "MakeApiCall",
+                "inputs": { "url": "/api/public/annotation-queues/{queueId}/items/{id}", "method": "DELETE" }
+            }
+        }
+    ]
+}

@@ -1,0 +1,38 @@
+{
+    "connector": "langfuse",
+    "vendor": "appmixer",
+    "module": "core",
+    "connectorPath": "src/appmixer/langfuse",
+    "branch": "worktree-langfuse-connector",
+    "updatedAt": "2026-12-07",
+    "apiDocs": "https://api.reference.langfuse.com",
+    "openApiSpec": "https://cloud.langfuse.com/generated/api/openapi.yml",
+    "baseUrl": "https://cloud.langfuse.com/api/public",
+    "auth": {
+        "status": "pending",
+        "notes": "API key pair (public pk-lf-, secret sk-lf-) + host. No Langfuse test account exists yet in appmixer-test-credentials."
+    },
+    "steps": {
+        "build": {
+            "status": "done",
+            "notes": "24 components (20 public + 4 private List sources) under core/, auth.js, lib.js, quota.js, service.json, bundle.json 1.0.0, artifacts/api-sources.json. Writes go through OTLP/HTTP JSON (/api/public/otel/v1/traces, ingestion version 4); reads through Observations API v2 and Scores v3."
+        },
+        "review": {
+            "status": "done",
+            "notes": "Independent review-connector pass: 1 error (Create Comment sent the object type lower-case; Langfuse's enum is upper-case) and 5 warnings, all fixed: New Trace dedupes on traceId, a truncated polling window holds its start for at most 1 h, MAX_SEEN 20000 above the per-check cap, trigger descriptions state the 15-minute backdating limit, Create Score tooltip no longer promises a replace, Delete Prompt deletes all versions only with the All Versions toggle. validate.js --connector langfuse: 0 failures, 2 warnings (writable-fields-readable on Create Observation / Create Dataset Item, deliberate), 1 suppression (FindObservations follows the cursor across empty pages only). eslint clean. 34 unit tests pass."
+        },
+        "cli-tests": {
+            "status": "pending",
+            "notes": "Waiting for the local login (appmixer test auth login src/appmixer/langfuse/auth.js) with a Langfuse project key pair."
+        },
+        "verify": {
+            "status": "authored",
+            "notes": "artifacts/verify.json: fixtures from ListDatasets / ListAnnotationQueues / ListPrompts / FindObservations, 10 read cases, 3 round-trips with cleanup. Not run yet."
+        },
+        "e2e": {
+            "status": "generated",
+            "notes": "6 flows in artifacts/test-flows (tracing, scores + annotation queue, prompts, datasets + Make API Call, New Trace, New Score). appmixer e2e validate: passed. Tenant setup: an annotation queue named 'E2E Queue'. Not run yet."
+        },
+        "publish": { "status": "pending" }
+    }
+}

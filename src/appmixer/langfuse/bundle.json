@@ -1,0 +1,9 @@
+{
+    "name": "appmixer.langfuse",
+    "version": "1.0.0",
+    "changelog": {
+        "1.0.0": [
+            "Initial release: log traces and observations, find observations, scores, prompts and dataset items, manage scores, prompt versions, datasets and dataset items, annotation queue items and comments, New Trace and New Score triggers, and Make API Call."
+        ]
+    }
+}

@@ -1,0 +1,541 @@
+{
+    "name": "E2E Langfuse - datasets and Make API Call",
+    "description": "Create Dataset, Create Dataset Item, Find Dataset Items, Make API Call, Delete Dataset Item.",
+    "flow": {
+        "7c2af83c-89e2-5d24-ad00-1bd1970c0a2b": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0069a82c-3f6a-57ff-b75e-770a17ce6d05": {
+            "type": "appmixer.langfuse.core.CreateDataset",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "7c2af83c-89e2-5d24-ad00-1bd1970c0a2b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "7c2af83c-89e2-5d24-ad00-1bd1970c0a2b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "description": {},
+                                    "metadata": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-dataset",
+                                    "description": "Appmixer E2E test dataset",
+                                    "metadata": "{\"source\":\"appmixer-e2e\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "87cdf5ab-ea9b-5489-8d7e-d67db9b6e1d1": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0069a82c-3f6a-57ff-b75e-770a17ce6d05": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0069a82c-3f6a-57ff-b75e-770a17ce6d05": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "c16c0e03-b35c-5234-bcf2-415030b31c0f": {
+                                            "variable": "$.0069a82c-3f6a-57ff-b75e-770a17ce6d05.out.name",
+                                            "functions": []
+                                        },
+                                        "608e037e-8f9c-5e50-b4de-d730f6ecfcf5": {
+                                            "variable": "$.0069a82c-3f6a-57ff-b75e-770a17ce6d05.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{c16c0e03-b35c-5234-bcf2-415030b31c0f}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-dataset"
+                                            },
+                                            {
+                                                "field": "{{{608e037e-8f9c-5e50-b4de-d730f6ecfcf5}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "fa84100d-1873-5936-8518-3100eb4fff1d": {
+            "type": "appmixer.langfuse.core.CreateDatasetItem",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0069a82c-3f6a-57ff-b75e-770a17ce6d05": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0069a82c-3f6a-57ff-b75e-770a17ce6d05": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "datasetName": {},
+                                    "input": {
+                                        "5e775097-d4bd-595b-a174-4ad6387d4ffa": {
+                                            "variable": "$.7c2af83c-89e2-5d24-ad00-1bd1970c0a2b.out.started",
+                                            "functions": [
+                                                {
+                                                    "name": "g_formatDate",
+                                                    "params": [
+                                                        {
+                                                            "value": "YYYYMMDDHHmmss"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "expectedOutput": {},
+                                    "metadata": {}
+                                },
+                                "lambda": {
+                                    "datasetName": "e2e-dataset",
+                                    "input": "{\"question\":\"Where is order {{{5e775097-d4bd-595b-a174-4ad6387d4ffa}}}?\"}",
+                                    "expectedOutput": "It ships tomorrow.",
+                                    "metadata": "{\"source\":\"appmixer-e2e\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "41a7e7ee-32ed-5855-9120-0f75dd11f588": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fa84100d-1873-5936-8518-3100eb4fff1d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fa84100d-1873-5936-8518-3100eb4fff1d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "953fc3d8-e1d2-5ea3-bab4-eba50ff9cc07": {
+                                            "variable": "$.fa84100d-1873-5936-8518-3100eb4fff1d.out.datasetName",
+                                            "functions": []
+                                        },
+                                        "ac800129-caf8-5c7a-9c91-eae630828b27": {
+                                            "variable": "$.fa84100d-1873-5936-8518-3100eb4fff1d.out.status",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{953fc3d8-e1d2-5ea3-bab4-eba50ff9cc07}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-dataset"
+                                            },
+                                            {
+                                                "field": "{{{ac800129-caf8-5c7a-9c91-eae630828b27}}}",
+                                                "assertion": "equal",
+                                                "expected": "ACTIVE"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8c8a1802-89da-5456-8d2f-3d55285ab4d2": {
+            "type": "appmixer.langfuse.core.FindDatasetItems",
+            "x": 1104,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "fa84100d-1873-5936-8518-3100eb4fff1d": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fa84100d-1873-5936-8518-3100eb4fff1d": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "datasetName": {},
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "datasetName": "e2e-dataset",
+                                    "outputType": "first"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d60aba6e-b697-5a10-9823-94318be3412c": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1312,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8c8a1802-89da-5456-8d2f-3d55285ab4d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8c8a1802-89da-5456-8d2f-3d55285ab4d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "e82527a8-d984-55c6-8bdd-8b5b3dbfb3bd": {
+                                            "variable": "$.8c8a1802-89da-5456-8d2f-3d55285ab4d2.out.datasetName",
+                                            "functions": []
+                                        },
+                                        "fb4eae0f-a5df-54fb-b3ce-8f5ef34ebac9": {
+                                            "variable": "$.8c8a1802-89da-5456-8d2f-3d55285ab4d2.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{e82527a8-d984-55c6-8bdd-8b5b3dbfb3bd}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-dataset"
+                                            },
+                                            {
+                                                "field": "{{{fb4eae0f-a5df-54fb-b3ce-8f5ef34ebac9}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c02042f5-6112-5460-92f3-0f144add4bc8": {
+            "type": "appmixer.langfuse.core.MakeApiCall",
+            "x": 1520,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "8c8a1802-89da-5456-8d2f-3d55285ab4d2": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "8c8a1802-89da-5456-8d2f-3d55285ab4d2": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "url": {},
+                                    "method": {},
+                                    "parameters": {}
+                                },
+                                "lambda": {
+                                    "url": "/api/public/v2/datasets",
+                                    "method": "GET",
+                                    "parameters": "{\"limit\":\"1\",\"page\":\"1\"}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "5261718d-24cf-5ebd-a074-5a74b8b2cc37": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 1728,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c02042f5-6112-5460-92f3-0f144add4bc8": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c02042f5-6112-5460-92f3-0f144add4bc8": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "76e4b89b-4f2e-5942-9b76-aca9770863e9": {
+                                            "variable": "$.c02042f5-6112-5460-92f3-0f144add4bc8.out.statusCode",
+                                            "functions": []
+                                        },
+                                        "7fa2d4e0-dcdf-50e7-a0f1-d9a4baefb9d2": {
+                                            "variable": "$.c02042f5-6112-5460-92f3-0f144add4bc8.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$.meta.limit"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{76e4b89b-4f2e-5942-9b76-aca9770863e9}}}",
+                                                "assertion": "equal",
+                                                "expected": "200"
+                                            },
+                                            {
+                                                "field": "{{{7fa2d4e0-dcdf-50e7-a0f1-d9a4baefb9d2}}}",
+                                                "assertion": "equal",
+                                                "expected": "1"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f02d154a-f845-51b2-8e92-07d7e892abc0": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 1936,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "87cdf5ab-ea9b-5489-8d7e-d67db9b6e1d1": [
+                        "out"
+                    ],
+                    "41a7e7ee-32ed-5855-9120-0f75dd11f588": [
+                        "out"
+                    ],
+                    "d60aba6e-b697-5a10-9823-94318be3412c": [
+                        "out"
+                    ],
+                    "5261718d-24cf-5ebd-a074-5a74b8b2cc37": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 180
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "07fea811-f8db-5fb4-9beb-fda633724c4a": {
+            "type": "appmixer.langfuse.core.DeleteDatasetItem",
+            "x": 2144,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "f02d154a-f845-51b2-8e92-07d7e892abc0": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "f02d154a-f845-51b2-8e92-07d7e892abc0": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "itemId": {
+                                        "6f459a2e-7aae-518f-814e-d628081074b4": {
+                                            "variable": "$.fa84100d-1873-5936-8518-3100eb4fff1d.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "itemId": "{{{6f459a2e-7aae-518f-814e-d628081074b4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "24d9e776-13e6-5e0c-9467-d4c02828c6dd": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 2352,
+            "y": 400,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "07fea811-f8db-5fb4-9beb-fda633724c4a": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "07fea811-f8db-5fb4-9beb-fda633724c4a": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "a312c6d3-fe26-51fa-8584-1dd7b0aa08cc": {
+                                            "variable": "$.f02d154a-f845-51b2-8e92-07d7e892abc0.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Langfuse - datasets and Make API Call",
+                                    "result": "{{{a312c6d3-fe26-51fa-8584-1dd7b0aa08cc}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "8a7f01a8-cefe-5e8a-b0e4-a23ed4e1fd6c": {
+            "x": 64,
+            "y": 656,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Test data assumption\n\nThe public API cannot delete a dataset, so the flow upserts one dataset named **e2e-dataset** on every run (Create Dataset with an existing name updates it) and deletes only the item it adds."
+        }
+    }
+}

@@ -413,5 +413,11 @@ module.exports = [
         messageIncludes: 'ignoreAuth=true',
         paths: ['salesforce/crm/RecordUpdated/component.json'],
         reason: 'The out port source is GetObjectFields, which calls the Salesforce describe API of the connected org (instance URL and token from the account) to list the fields of the chosen object. It needs the caller\'s account; with ignoreAuth=true the designer would call it unauthenticated and the variable picker would fail.'
+    },
+    {
+        validator: 'find-list-no-pagination',
+        messageIncludes: 'pagination loop',
+        paths: ['langfuse/core/FindObservations/component.json'],
+        reason: 'Langfuse Observations API v2 documents that a page may hold zero items while meta.cursor is present (it scans in time chunks). One request would then report notFound although matches exist. lib.listObservations() is called with untilItems: it follows the cursor only across EMPTY pages, at most 3 requests, and returns the first page that has items, so the result is still one page of at most 100 observations.'
     }
 ];

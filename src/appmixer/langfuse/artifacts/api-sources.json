@@ -1,0 +1,9 @@
+{
+    "apiReference": "https://api.reference.langfuse.com",
+    "authDocs": "https://langfuse.com/docs/api-and-data-platform/features/public-api",
+    "changelog": "https://langfuse.com/changelog",
+    "openApi": "https://cloud.langfuse.com/generated/api/openapi.yml",
+    "baseUrl": "https://cloud.langfuse.com/api/public",
+    "apiVersion": "4",
+    "checkedAt": "2026-12-07"
+}

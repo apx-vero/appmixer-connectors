@@ -1,0 +1,364 @@
+{
+    "name": "E2E Langfuse - New Score trigger",
+    "description": "New Score fires for a score the flow creates after the first poll.",
+    "flow": {
+        "c0841a1d-062e-58de-8b25-d67a6cd75554": {
+            "type": "appmixer.langfuse.core.NewScore",
+            "x": 64,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {},
+            "config": {
+                "properties": {
+                    "name": "e2e-newscore",
+                    "source": "API"
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "63e9ae1f-c3aa-5d63-931a-363a4b1534a5": {
+            "type": "appmixer.utils.test.Assert",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c0841a1d-062e-58de-8b25-d67a6cd75554": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c0841a1d-062e-58de-8b25-d67a6cd75554": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "adafad52-c06e-5246-b3b8-42e6b25b1eeb": {
+                                            "variable": "$.c0841a1d-062e-58de-8b25-d67a6cd75554.out.name",
+                                            "functions": []
+                                        },
+                                        "0d469363-bf79-5586-920d-2d5fa88a7d17": {
+                                            "variable": "$.c0841a1d-062e-58de-8b25-d67a6cd75554.out.source",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{adafad52-c06e-5246-b3b8-42e6b25b1eeb}}}",
+                                                "assertion": "equal",
+                                                "expected": "e2e-newscore"
+                                            },
+                                            {
+                                                "field": "{{{0d469363-bf79-5586-920d-2d5fa88a7d17}}}",
+                                                "assertion": "equal",
+                                                "expected": "API"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "2cd3af13-0f06-59db-b61d-17c7e41c1c3b": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "63e9ae1f-c3aa-5d63-931a-363a4b1534a5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 420
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "6f825c36-03cf-5171-bf88-0eb31650ffc5": {
+            "type": "appmixer.langfuse.core.DeleteScore",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "2cd3af13-0f06-59db-b61d-17c7e41c1c3b": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "2cd3af13-0f06-59db-b61d-17c7e41c1c3b": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "scoreId": {
+                                        "c861c391-10c8-563c-9c2c-1c16a121109a": {
+                                            "variable": "$.c0841a1d-062e-58de-8b25-d67a6cd75554.out.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "scoreId": "{{{c861c391-10c8-563c-9c2c-1c16a121109a}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "044660a5-fb40-52e6-b134-ac91c9967b56": {
+            "type": "appmixer.langfuse.core.DeleteTrace",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "6f825c36-03cf-5171-bf88-0eb31650ffc5": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "6f825c36-03cf-5171-bf88-0eb31650ffc5": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "traceId": {
+                                        "6acdd337-d8ef-56b5-8612-c848a3ba15f4": {
+                                            "variable": "$.c0841a1d-062e-58de-8b25-d67a6cd75554.out.subject.traceId",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "traceId": "{{{6acdd337-d8ef-56b5-8612-c848a3ba15f4}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "e500055b-6dd7-5b14-92fb-39b48e76346e": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "044660a5-fb40-52e6-b134-ac91c9967b56": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "044660a5-fb40-52e6-b134-ac91c9967b56": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "4dba920d-a0dc-56d3-ad3e-dd6b37a199e0": {
+                                            "variable": "$.2cd3af13-0f06-59db-b61d-17c7e41c1c3b.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Langfuse - New Score trigger",
+                                    "result": "{{{4dba920d-a0dc-56d3-ad3e-dd6b37a199e0}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "1d9e288b-c03b-5f46-934d-93ada19ba932": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {},
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "244b7a00-528c-5a94-9583-72a1cbc1daa6": {
+            "type": "appmixer.utils.timers.Wait",
+            "x": 272,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "1d9e288b-c03b-5f46-934d-93ada19ba932": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "1d9e288b-c03b-5f46-934d-93ada19ba932": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "interval": {}
+                                },
+                                "lambda": {
+                                    "interval": "1m"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "c3b42105-9a3d-5062-97f2-3cdcbce41778": {
+            "type": "appmixer.langfuse.core.CreateTrace",
+            "x": 480,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "244b7a00-528c-5a94-9583-72a1cbc1daa6": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "244b7a00-528c-5a94-9583-72a1cbc1daa6": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "environment": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-newscore-target",
+                                    "environment": "e2e"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "491c0d84-1eb9-5664-91bb-803f20014f24": {
+            "type": "appmixer.langfuse.core.CreateScore",
+            "x": 688,
+            "y": 272,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "c3b42105-9a3d-5062-97f2-3cdcbce41778": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "c3b42105-9a3d-5062-97f2-3cdcbce41778": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {},
+                                    "value": {},
+                                    "dataType": {},
+                                    "traceId": {
+                                        "e0b39778-cb57-59cf-8b50-7f316ea92223": {
+                                            "variable": "$.c3b42105-9a3d-5062-97f2-3cdcbce41778.out.traceId",
+                                            "functions": []
+                                        }
+                                    },
+                                    "environment": {}
+                                },
+                                "lambda": {
+                                    "name": "e2e-newscore",
+                                    "value": "true",
+                                    "dataType": "BOOLEAN",
+                                    "traceId": "{{{e0b39778-cb57-59cf-8b50-7f316ea92223}}}",
+                                    "environment": "e2e"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "94c0d48c-a23f-5784-9199-a893ea6f6808": {
+            "x": 64,
+            "y": 528,
+            "width": 672,
+            "height": 224,
+            "content": "## ⚠️ Timing\n\nNew Score records the scores already there on its first poll and fires only for later ones. The 1 minute Wait makes the score the flow creates land after that first poll: do not remove it."
+        }
+    }
+}

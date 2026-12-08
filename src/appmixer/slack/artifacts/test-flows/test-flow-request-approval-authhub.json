@@ -1,11 +1,11 @@
 {
     "name": "E2E Slack - approval round trip via Auth Hub",
-    "description": "Creates a channel, posts a RequestApproval task approved by the connected user, waits for a human Approve click routed through Auth Hub, asserts the created and approved ports, then archives the channel.",
+    "description": "Posts a RequestApproval task to #e2etests (created if missing, kept afterwards) with the connected user as approver, waits for a human Approve click routed through Auth Hub, and asserts the created and approved ports.",
     "customFields": {
-        "manual": "Needs a person: the connected Slack user clicks Approve on the message in #e2e-slack-approval-authhub-<ts> within 15 minutes of the start. Slack button clicks cannot be sent over the API."
+        "manual": "Needs a person: the connected Slack user clicks Approve on the message in #e2etests within 15 minutes of the start. Slack button clicks cannot be sent over the API."
     },
     "flow": {
-        "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": {
+        "99fa56c2-a614-4099-89b6-f654e98346f6": {
             "type": "appmixer.utils.controls.OnStart",
             "x": 64,
             "y": 16,
@@ -17,37 +17,32 @@
                 "onError": "stopFlow"
             }
         },
-        "d3bda34e-c180-497c-88cb-6cccb895d9b1": {
-            "type": "appmixer.slack.list.CreateChannel",
+        "fe4b3bcb-85cc-48ca-ab45-532346007310": {
+            "type": "appmixer.slack.core.MakeApiCall",
+            "label": "Who am I (auth.test)",
             "x": 272,
             "y": 16,
             "version": "1.0.0",
             "source": {
-                "channel": {
-                    "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": [
+                "in": {
+                    "99fa56c2-a614-4099-89b6-f654e98346f6": [
                         "out"
                     ]
                 }
             },
             "config": {
                 "transform": {
-                    "channel": {
-                        "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": {
+                    "in": {
+                        "99fa56c2-a614-4099-89b6-f654e98346f6": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
-                                    "name": {
-                                        "e1d875aa-22d4-426f-a7dd-f09a1368af15": {
-                                            "functions": [
-                                                {
-                                                    "name": "g_timestamp"
-                                                }
-                                            ]
-                                        }
-                                    }
+                                    "url": {},
+                                    "method": {}
                                 },
                                 "lambda": {
-                                    "name": "e2e-slack-approval-authhub-{{{e1d875aa-22d4-426f-a7dd-f09a1368af15}}}"
+                                    "url": "/auth.test",
+                                    "method": "GET"
                                 }
                             }
                         }
@@ -59,14 +54,146 @@
                 "onError": "stopFlow"
             }
         },
-        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
-            "type": "appmixer.slack.tasks.RequestApproval",
+        "ab48ae28-8a73-48ac-b9e9-e031ade62a57": {
+            "type": "appmixer.slack.list.ListChannels",
             "x": 480,
             "y": 16,
             "version": "1.0.0",
             "source": {
+                "in": {
+                    "fe4b3bcb-85cc-48ca-ab45-532346007310": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "fe4b3bcb-85cc-48ca-ab45-532346007310": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "outputType": {}
+                                },
+                                "lambda": {
+                                    "outputType": "array"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b0a56ac4-55df-4e77-ad33-e44b1c85f7a1": {
+            "type": "appmixer.utils.controls.Condition",
+            "label": "#e2etests exists?",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "ab48ae28-8a73-48ac-b9e9-e031ade62a57": [
+                        "channels"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "ab48ae28-8a73-48ac-b9e9-e031ade62a57": {
+                            "channels": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "813e323e-dcc4-47e1-8112-d6da5bb51ffe": {
+                                            "variable": "$.ab48ae28-8a73-48ac-b9e9-e031ade62a57.channels.records",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='e2etests')].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "OR": [
+                                                    {
+                                                        "input": "{{{813e323e-dcc4-47e1-8112-d6da5bb51ffe}}}",
+                                                        "operator": "notEmpty"
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "8e1cfd6b-f71b-488a-8020-9bb162abc4e7": {
+            "type": "appmixer.slack.list.CreateChannel",
+            "label": "Create #e2etests",
+            "x": 896,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "channel": {
+                    "b0a56ac4-55df-4e77-ad33-e44b1c85f7a1": [
+                        "false"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "channel": {
+                        "b0a56ac4-55df-4e77-ad33-e44b1c85f7a1": {
+                            "false": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {}
+                                },
+                                "lambda": {
+                                    "name": "e2etests"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "b2c37704-845d-4fec-b080-59883fb5f3d4": {
+            "type": "appmixer.slack.tasks.RequestApproval",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
                 "task": {
-                    "d3bda34e-c180-497c-88cb-6cccb895d9b1": [
+                    "b0a56ac4-55df-4e77-ad33-e44b1c85f7a1": [
+                        "true"
+                    ],
+                    "8e1cfd6b-f71b-488a-8020-9bb162abc4e7": [
                         "newChannel"
                     ]
                 }
@@ -74,26 +201,44 @@
             "config": {
                 "transform": {
                     "task": {
-                        "d3bda34e-c180-497c-88cb-6cccb895d9b1": {
-                            "newChannel": {
+                        "b0a56ac4-55df-4e77-ad33-e44b1c85f7a1": {
+                            "true": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "title": {},
                                     "description": {},
                                     "requester": {
-                                        "bdf60d1c-4578-43ac-b4e2-93249469909d": {
-                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.creator",
-                                            "functions": []
+                                        "6f916791-279f-4753-ab70-ac2173ca132e": {
+                                            "variable": "$.fe4b3bcb-85cc-48ca-ab45-532346007310.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "user_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "approver": {
-                                        "0f8acd84-718a-49fa-b884-c8d70b86e29b": {
-                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.creator",
-                                            "functions": []
+                                        "e1c43a0f-4c06-45b5-90d2-13633aab2a1e": {
+                                            "variable": "$.fe4b3bcb-85cc-48ca-ab45-532346007310.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "user_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
                                         }
                                     },
                                     "decisionBy": {
-                                        "c15b5450-eeeb-4cd3-95ef-590763a3525c": {
+                                        "19fde321-2473-4b85-ac9e-30e367b3b376": {
                                             "functions": [
                                                 {
                                                     "name": "g_now"
@@ -110,8 +255,87 @@
                                         }
                                     },
                                     "channel": {
-                                        "afc9e797-5a48-42d0-a6b4-f3e73aa126c7": {
-                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.id",
+                                        "871eadb0-8655-4937-8e22-8807168cfff6": {
+                                            "variable": "$.ab48ae28-8a73-48ac-b9e9-e031ade62a57.channels.records",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "$[?(@.name=='e2etests')].id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "title": "E2E Slack approval via Auth Hub",
+                                    "description": "E2E test of the Auth Hub interaction path: click *Approve* within 15 minutes.",
+                                    "requester": "{{{6f916791-279f-4753-ab70-ac2173ca132e}}}",
+                                    "approver": "{{{e1c43a0f-4c06-45b5-90d2-13633aab2a1e}}}",
+                                    "decisionBy": "{{{19fde321-2473-4b85-ac9e-30e367b3b376}}}",
+                                    "channel": "{{{871eadb0-8655-4937-8e22-8807168cfff6}}}"
+                                }
+                            }
+                        },
+                        "8e1cfd6b-f71b-488a-8020-9bb162abc4e7": {
+                            "newChannel": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {},
+                                    "description": {},
+                                    "requester": {
+                                        "dad79eac-0775-4308-85ac-179aa79d115e": {
+                                            "variable": "$.fe4b3bcb-85cc-48ca-ab45-532346007310.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "user_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "approver": {
+                                        "15973706-bd31-4f98-9735-cf37584908d1": {
+                                            "variable": "$.fe4b3bcb-85cc-48ca-ab45-532346007310.out.body",
+                                            "functions": [
+                                                {
+                                                    "name": "g_jsonPath",
+                                                    "params": [
+                                                        {
+                                                            "value": "user_id"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "decisionBy": {
+                                        "986cc0ba-2c38-41e7-a674-ceea420db24b": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channel": {
+                                        "3f46be81-cd47-49b7-a0eb-6d05944d24b6": {
+                                            "variable": "$.8e1cfd6b-f71b-488a-8020-9bb162abc4e7.newChannel.id",
                                             "functions": []
                                         }
                                     }
@@ -119,10 +343,10 @@
                                 "lambda": {
                                     "title": "E2E Slack approval via Auth Hub",
                                     "description": "E2E test of the Auth Hub interaction path: click *Approve* within 15 minutes.",
-                                    "requester": "{{{bdf60d1c-4578-43ac-b4e2-93249469909d}}}",
-                                    "approver": "{{{0f8acd84-718a-49fa-b884-c8d70b86e29b}}}",
-                                    "decisionBy": "{{{c15b5450-eeeb-4cd3-95ef-590763a3525c}}}",
-                                    "channel": "{{{afc9e797-5a48-42d0-a6b4-f3e73aa126c7}}}"
+                                    "requester": "{{{dad79eac-0775-4308-85ac-179aa79d115e}}}",
+                                    "approver": "{{{15973706-bd31-4f98-9735-cf37584908d1}}}",
+                                    "decisionBy": "{{{986cc0ba-2c38-41e7-a674-ceea420db24b}}}",
+                                    "channel": "{{{3f46be81-cd47-49b7-a0eb-6d05944d24b6}}}"
                                 }
                             }
                         }
@@ -134,15 +358,15 @@
                 "onError": "stopFlow"
             }
         },
-        "9df90c51-af16-4f8d-9cf3-05de1750d9c9": {
+        "6e9dbebd-fee4-4cdc-86c7-aad620c84c0a": {
             "type": "appmixer.utils.test.Assert",
             "label": "Assert created",
-            "x": 688,
+            "x": 1312,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "0de09626-f169-4e7b-8ce2-1420ac42386a": [
+                    "b2c37704-845d-4fec-b080-59883fb5f3d4": [
                         "created"
                     ]
                 }
@@ -150,25 +374,25 @@
             "config": {
                 "transform": {
                     "in": {
-                        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
+                        "b2c37704-845d-4fec-b080-59883fb5f3d4": {
                             "created": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "65c6394f-9efc-4ca3-84a6-9d2263785adb": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.id",
+                                        "316cac02-508e-46e9-ac93-410e98b59179": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.created.id",
                                             "functions": []
                                         },
-                                        "09575243-df31-43a1-8cc9-c8b6fba1fc2b": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.status",
+                                        "8a3ee20a-e220-4f11-9c09-f052b5c4299d": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.created.status",
                                             "functions": []
                                         },
-                                        "a3f7e7b5-f422-49a6-89ce-9a30d82a7193": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.title",
+                                        "246850c9-0d67-4745-89a0-fb40a38dae95": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.created.title",
                                             "functions": []
                                         },
-                                        "91bdc842-4fe7-4bf5-b4a7-ea9075e5bbd9": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.approver",
+                                        "99a0fb17-cd5d-4007-99a3-c518c37aeec1": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.created.approver",
                                             "functions": []
                                         }
                                     }
@@ -177,21 +401,21 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{65c6394f-9efc-4ca3-84a6-9d2263785adb}}}",
+                                                "field": "{{{316cac02-508e-46e9-ac93-410e98b59179}}}",
                                                 "assertion": "notEmpty"
                                             },
                                             {
-                                                "field": "{{{09575243-df31-43a1-8cc9-c8b6fba1fc2b}}}",
+                                                "field": "{{{8a3ee20a-e220-4f11-9c09-f052b5c4299d}}}",
                                                 "assertion": "equal",
                                                 "expected": "pending"
                                             },
                                             {
-                                                "field": "{{{a3f7e7b5-f422-49a6-89ce-9a30d82a7193}}}",
+                                                "field": "{{{246850c9-0d67-4745-89a0-fb40a38dae95}}}",
                                                 "assertion": "equal",
                                                 "expected": "E2E Slack approval via Auth Hub"
                                             },
                                             {
-                                                "field": "{{{91bdc842-4fe7-4bf5-b4a7-ea9075e5bbd9}}}",
+                                                "field": "{{{99a0fb17-cd5d-4007-99a3-c518c37aeec1}}}",
                                                 "assertion": "regex",
                                                 "regex": "^[UW][A-Z0-9]+$"
                                             }
@@ -208,15 +432,15 @@
                 "onError": "stopFlow"
             }
         },
-        "04b05941-64a3-4f2e-938c-60a929af05d3": {
+        "66e284e5-6499-4360-a468-44c36f423074": {
             "type": "appmixer.utils.test.Assert",
             "label": "Assert approved",
-            "x": 688,
+            "x": 1312,
             "y": 144,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "0de09626-f169-4e7b-8ce2-1420ac42386a": [
+                    "b2c37704-845d-4fec-b080-59883fb5f3d4": [
                         "approved",
                         "rejected"
                     ]
@@ -225,29 +449,29 @@
             "config": {
                 "transform": {
                     "in": {
-                        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
+                        "b2c37704-845d-4fec-b080-59883fb5f3d4": {
                             "approved": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "d3b643d6-7cb1-4e1e-819b-c40d26fcfcfb": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.id",
+                                        "0f6b92ec-d43c-43f2-b8d1-a42f33bbb240": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.approved.id",
                                             "functions": []
                                         },
-                                        "0d8acabb-e7c7-41cf-b9e6-8874e06151ef": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.status",
+                                        "24f928af-72aa-441b-b8de-36e4ff9b80f4": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.approved.status",
                                             "functions": []
                                         },
-                                        "3d3d36df-f97f-466d-92c1-e6e83cbca706": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.title",
+                                        "6bf9b94f-4451-431d-994b-da110e909b66": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.approved.title",
                                             "functions": []
                                         },
-                                        "e849c273-4a41-4ea2-9819-f6fcb0663bf3": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.approver",
+                                        "90bfcdbc-76ff-4133-a19d-822eaff51fa4": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.approved.approver",
                                             "functions": []
                                         },
-                                        "b2fdd273-f9bb-40c2-85b8-ea8684cca9d8": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.decisionMade",
+                                        "71ef12e3-2325-4e11-989c-1bfb71361833": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.approved.decisionMade",
                                             "functions": []
                                         }
                                     }
@@ -256,26 +480,26 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{d3b643d6-7cb1-4e1e-819b-c40d26fcfcfb}}}",
+                                                "field": "{{{0f6b92ec-d43c-43f2-b8d1-a42f33bbb240}}}",
                                                 "assertion": "notEmpty"
                                             },
                                             {
-                                                "field": "{{{0d8acabb-e7c7-41cf-b9e6-8874e06151ef}}}",
+                                                "field": "{{{24f928af-72aa-441b-b8de-36e4ff9b80f4}}}",
                                                 "assertion": "equal",
                                                 "expected": "approved"
                                             },
                                             {
-                                                "field": "{{{3d3d36df-f97f-466d-92c1-e6e83cbca706}}}",
+                                                "field": "{{{6bf9b94f-4451-431d-994b-da110e909b66}}}",
                                                 "assertion": "equal",
                                                 "expected": "E2E Slack approval via Auth Hub"
                                             },
                                             {
-                                                "field": "{{{e849c273-4a41-4ea2-9819-f6fcb0663bf3}}}",
+                                                "field": "{{{90bfcdbc-76ff-4133-a19d-822eaff51fa4}}}",
                                                 "assertion": "regex",
                                                 "regex": "^[UW][A-Z0-9]+$"
                                             },
                                             {
-                                                "field": "{{{b2fdd273-f9bb-40c2-85b8-ea8684cca9d8}}}",
+                                                "field": "{{{71ef12e3-2325-4e11-989c-1bfb71361833}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -286,24 +510,24 @@
                                 "type": "json2new",
                                 "modifiers": {
                                     "expression": {
-                                        "d84a0aac-952b-4441-b270-5eea6d05287f": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.id",
+                                        "94d33c63-71bf-491e-b7d8-008663e0ba23": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.rejected.id",
                                             "functions": []
                                         },
-                                        "979a75ea-2363-4823-8373-35a26729dded": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.status",
+                                        "8ab1ccec-c79a-4807-99f3-f9fbc4b4517b": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.rejected.status",
                                             "functions": []
                                         },
-                                        "f4df63f5-7999-4e9e-90b0-f87f65585f09": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.title",
+                                        "34a6e932-b5c7-4a14-a654-3344e8bbfcc3": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.rejected.title",
                                             "functions": []
                                         },
-                                        "7a525fc5-e121-4a4c-880a-364399bec5b8": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.approver",
+                                        "b7a72507-e0b0-4800-b918-d5bf95df150e": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.rejected.approver",
                                             "functions": []
                                         },
-                                        "705ba900-3a20-4011-886e-428f91039b5b": {
-                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.decisionMade",
+                                        "fb9d54e9-d9bc-492f-a3e5-68d242e44220": {
+                                            "variable": "$.b2c37704-845d-4fec-b080-59883fb5f3d4.rejected.decisionMade",
                                             "functions": []
                                         }
                                     }
@@ -312,26 +536,26 @@
                                     "expression": {
                                         "AND": [
                                             {
-                                                "field": "{{{d84a0aac-952b-4441-b270-5eea6d05287f}}}",
+                                                "field": "{{{94d33c63-71bf-491e-b7d8-008663e0ba23}}}",
                                                 "assertion": "notEmpty"
                                             },
                                             {
-                                                "field": "{{{979a75ea-2363-4823-8373-35a26729dded}}}",
+                                                "field": "{{{8ab1ccec-c79a-4807-99f3-f9fbc4b4517b}}}",
                                                 "assertion": "equal",
                                                 "expected": "approved"
                                             },
                                             {
-                                                "field": "{{{f4df63f5-7999-4e9e-90b0-f87f65585f09}}}",
+                                                "field": "{{{34a6e932-b5c7-4a14-a654-3344e8bbfcc3}}}",
                                                 "assertion": "equal",
                                                 "expected": "E2E Slack approval via Auth Hub"
                                             },
                                             {
-                                                "field": "{{{7a525fc5-e121-4a4c-880a-364399bec5b8}}}",
+                                                "field": "{{{b7a72507-e0b0-4800-b918-d5bf95df150e}}}",
                                                 "assertion": "regex",
                                                 "regex": "^[UW][A-Z0-9]+$"
                                             },
                                             {
-                                                "field": "{{{705ba900-3a20-4011-886e-428f91039b5b}}}",
+                                                "field": "{{{fb9d54e9-d9bc-492f-a3e5-68d242e44220}}}",
                                                 "assertion": "notEmpty"
                                             }
                                         ]
@@ -347,17 +571,17 @@
                 "onError": "stopFlow"
             }
         },
-        "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": {
+        "294e835d-da93-47e2-85fb-29e41976f473": {
             "type": "appmixer.utils.test.AfterAll",
-            "x": 896,
+            "x": 1520,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "9df90c51-af16-4f8d-9cf3-05de1750d9c9": [
+                    "6e9dbebd-fee4-4cdc-86c7-aad620c84c0a": [
                         "out"
                     ],
-                    "04b05941-64a3-4f2e-938c-60a929af05d3": [
+                    "66e284e5-6499-4360-a468-44c36f423074": [
                         "out"
                     ]
                 }
@@ -372,54 +596,14 @@
                 "onError": "stopFlow"
             }
         },
-        "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": {
-            "type": "appmixer.slack.list.ArchiveChannel",
-            "label": "Archive channel",
-            "x": 1104,
-            "y": 16,
-            "version": "1.0.0",
-            "source": {
-                "in": {
-                    "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": [
-                        "out"
-                    ]
-                }
-            },
-            "config": {
-                "transform": {
-                    "in": {
-                        "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": {
-                            "out": {
-                                "type": "json2new",
-                                "modifiers": {
-                                    "channel": {
-                                        "68294ef0-e1a9-4b37-8699-1d2412d64f6c": {
-                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.id",
-                                            "functions": []
-                                        }
-                                    }
-                                },
-                                "lambda": {
-                                    "channel": "{{{68294ef0-e1a9-4b37-8699-1d2412d64f6c}}}"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "errorHandling": {
-                "autoRetry": false,
-                "onError": "stopFlow"
-            }
-        },
-        "f323892a-acb0-47a8-914c-bc88bbccefb6": {
+        "49012ecf-0ea5-4b1a-8c60-d36ea7bea272": {
             "type": "appmixer.utils.test.ProcessE2EResults",
-            "x": 1312,
+            "x": 1728,
             "y": 16,
             "version": "1.0.0",
             "source": {
                 "in": {
-                    "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": [
+                    "294e835d-da93-47e2-85fb-29e41976f473": [
                         "out"
                     ]
                 }
@@ -431,15 +615,15 @@
                 },
                 "transform": {
                     "in": {
-                        "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": {
+                        "294e835d-da93-47e2-85fb-29e41976f473": {
                             "out": {
                                 "type": "json2new",
                                 "modifiers": {
                                     "recipients": {},
                                     "testCase": {},
                                     "result": {
-                                        "64d59911-7d5c-4ed0-95df-bfa01cba6069": {
-                                            "variable": "$.38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf.out",
+                                        "1abeb2f1-f53c-46dd-923f-18e561739436": {
+                                            "variable": "$.294e835d-da93-47e2-85fb-29e41976f473.out",
                                             "functions": []
                                         }
                                     }
@@ -447,7 +631,7 @@
                                 "lambda": {
                                     "recipients": "test@appmixer.ai",
                                     "testCase": "E2E Slack - approval round trip via Auth Hub",
-                                    "result": "{{{64d59911-7d5c-4ed0-95df-bfa01cba6069}}}"
+                                    "result": "{{{1abeb2f1-f53c-46dd-923f-18e561739436}}}"
                                 }
                             }
                         }
@@ -461,12 +645,12 @@
         }
     },
     "notes": {
-        "fa986362-83c9-404b-88e7-64e86ac3de32": {
+        "393f5f69-d16c-41ce-9b88-c085028ecf21": {
             "x": 64,
             "y": 320,
-            "width": 704,
-            "height": 288,
-            "content": "## 👆 Manual: click Approve in Slack\n\n- Run on a tenant whose Slack service goes through **Auth Hub** (dev-automated-00001 → auth-hub.dev.appmixer.ai).\n- The flow creates `#e2e-slack-approval-authhub-<ts>` and posts the approval request there. **Requester and approver are the connected account's user** (channel creator), so the person who connected the account clicks **Approve** within 15 minutes (AfterAll timeout 900 s).\n- Path under test: Slack → Auth Hub `/plugins/appmixer/slack/interactions` (signature check) → forwarded to the tenant (`x-appmixer-forwarded-from-authhub`) → task approved → `approved` port.\n- **Reject** fails the run on purpose (the rejected port is asserted as `approved`). No click → AfterAll times out and the run fails.\n- On failure: Auth Hub logs `slack-plugin-route-interaction-forward-error` / `-missing-host`, tenant logs `slack-plugin-route-interaction-*`. The Slack app's Interactivity Request URL must point to the Auth Hub."
+            "width": 768,
+            "height": 320,
+            "content": "## 👆 Manual: click Approve in Slack\n\n- Run on a tenant whose Slack service goes through **Auth Hub** (dev-automated-00001 → auth-hub.dev.appmixer.ai).\n- Posts the approval request to **#e2etests**: reused when it exists, created on the first run. The channel is kept after the run.\n- **Requester and approver are the connected account's user** (`auth.test` → `user_id`), so the person who connected the account clicks **Approve** within 15 minutes (AfterAll timeout 900 s).\n- Path under test: Slack → Auth Hub `/plugins/appmixer/slack/interactions` (signature check) → forwarded to the tenant (`x-appmixer-forwarded-from-authhub`) → task approved → `approved` port.\n- **Reject** fails the run on purpose (the rejected port is asserted as `approved`). No click → AfterAll times out and the run fails.\n- An **archived** #e2etests is not listed, so Create fails with `name_taken`: unarchive it in Slack.\n- On failure: Auth Hub logs `slack-plugin-route-interaction-forward-error` / `-missing-host`, tenant logs `slack-plugin-route-interaction-*`. The Slack app's Interactivity Request URL must point to the Auth Hub."
         }
     }
 }

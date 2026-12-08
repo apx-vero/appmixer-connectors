@@ -1,0 +1,472 @@
+{
+    "name": "E2E Slack - approval round trip via Auth Hub",
+    "description": "Creates a channel, posts a RequestApproval task approved by the connected user, waits for a human Approve click routed through Auth Hub, asserts the created and approved ports, then archives the channel.",
+    "customFields": {
+        "manual": "Needs a person: the connected Slack user clicks Approve on the message in #e2e-slack-approval-authhub-<ts> within 15 minutes of the start. Slack button clicks cannot be sent over the API."
+    },
+    "flow": {
+        "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": {
+            "type": "appmixer.utils.controls.OnStart",
+            "x": 64,
+            "y": 16,
+            "source": {},
+            "version": "1.0.0",
+            "config": {},
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "d3bda34e-c180-497c-88cb-6cccb895d9b1": {
+            "type": "appmixer.slack.list.CreateChannel",
+            "x": 272,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "channel": {
+                    "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "channel": {
+                        "d40ab2e1-52e6-4e5e-8f20-69f8569c21eb": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "name": {
+                                        "e1d875aa-22d4-426f-a7dd-f09a1368af15": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_timestamp"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "name": "e2e-slack-approval-authhub-{{{e1d875aa-22d4-426f-a7dd-f09a1368af15}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
+            "type": "appmixer.slack.tasks.RequestApproval",
+            "x": 480,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "task": {
+                    "d3bda34e-c180-497c-88cb-6cccb895d9b1": [
+                        "newChannel"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "task": {
+                        "d3bda34e-c180-497c-88cb-6cccb895d9b1": {
+                            "newChannel": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "title": {},
+                                    "description": {},
+                                    "requester": {
+                                        "bdf60d1c-4578-43ac-b4e2-93249469909d": {
+                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.creator",
+                                            "functions": []
+                                        }
+                                    },
+                                    "approver": {
+                                        "0f8acd84-718a-49fa-b884-c8d70b86e29b": {
+                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.creator",
+                                            "functions": []
+                                        }
+                                    },
+                                    "decisionBy": {
+                                        "c15b5450-eeeb-4cd3-95ef-590763a3525c": {
+                                            "functions": [
+                                                {
+                                                    "name": "g_now"
+                                                },
+                                                {
+                                                    "name": "g_addTimeSpan",
+                                                    "hashParams": {
+                                                        "minutes": {
+                                                            "value": 30
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "channel": {
+                                        "afc9e797-5a48-42d0-a6b4-f3e73aa126c7": {
+                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "title": "E2E Slack approval via Auth Hub",
+                                    "description": "E2E test of the Auth Hub interaction path: click *Approve* within 15 minutes.",
+                                    "requester": "{{{bdf60d1c-4578-43ac-b4e2-93249469909d}}}",
+                                    "approver": "{{{0f8acd84-718a-49fa-b884-c8d70b86e29b}}}",
+                                    "decisionBy": "{{{c15b5450-eeeb-4cd3-95ef-590763a3525c}}}",
+                                    "channel": "{{{afc9e797-5a48-42d0-a6b4-f3e73aa126c7}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "9df90c51-af16-4f8d-9cf3-05de1750d9c9": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert created",
+            "x": 688,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0de09626-f169-4e7b-8ce2-1420ac42386a": [
+                        "created"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
+                            "created": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "65c6394f-9efc-4ca3-84a6-9d2263785adb": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.id",
+                                            "functions": []
+                                        },
+                                        "09575243-df31-43a1-8cc9-c8b6fba1fc2b": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.status",
+                                            "functions": []
+                                        },
+                                        "a3f7e7b5-f422-49a6-89ce-9a30d82a7193": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.title",
+                                            "functions": []
+                                        },
+                                        "91bdc842-4fe7-4bf5-b4a7-ea9075e5bbd9": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.created.approver",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{65c6394f-9efc-4ca3-84a6-9d2263785adb}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{09575243-df31-43a1-8cc9-c8b6fba1fc2b}}}",
+                                                "assertion": "equal",
+                                                "expected": "pending"
+                                            },
+                                            {
+                                                "field": "{{{a3f7e7b5-f422-49a6-89ce-9a30d82a7193}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Slack approval via Auth Hub"
+                                            },
+                                            {
+                                                "field": "{{{91bdc842-4fe7-4bf5-b4a7-ea9075e5bbd9}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[UW][A-Z0-9]+$"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "04b05941-64a3-4f2e-938c-60a929af05d3": {
+            "type": "appmixer.utils.test.Assert",
+            "label": "Assert approved",
+            "x": 688,
+            "y": 144,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "0de09626-f169-4e7b-8ce2-1420ac42386a": [
+                        "approved",
+                        "rejected"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "0de09626-f169-4e7b-8ce2-1420ac42386a": {
+                            "approved": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d3b643d6-7cb1-4e1e-819b-c40d26fcfcfb": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.id",
+                                            "functions": []
+                                        },
+                                        "0d8acabb-e7c7-41cf-b9e6-8874e06151ef": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.status",
+                                            "functions": []
+                                        },
+                                        "3d3d36df-f97f-466d-92c1-e6e83cbca706": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.title",
+                                            "functions": []
+                                        },
+                                        "e849c273-4a41-4ea2-9819-f6fcb0663bf3": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.approver",
+                                            "functions": []
+                                        },
+                                        "b2fdd273-f9bb-40c2-85b8-ea8684cca9d8": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.approved.decisionMade",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d3b643d6-7cb1-4e1e-819b-c40d26fcfcfb}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{0d8acabb-e7c7-41cf-b9e6-8874e06151ef}}}",
+                                                "assertion": "equal",
+                                                "expected": "approved"
+                                            },
+                                            {
+                                                "field": "{{{3d3d36df-f97f-466d-92c1-e6e83cbca706}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Slack approval via Auth Hub"
+                                            },
+                                            {
+                                                "field": "{{{e849c273-4a41-4ea2-9819-f6fcb0663bf3}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[UW][A-Z0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{b2fdd273-f9bb-40c2-85b8-ea8684cca9d8}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            },
+                            "rejected": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "expression": {
+                                        "d84a0aac-952b-4441-b270-5eea6d05287f": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.id",
+                                            "functions": []
+                                        },
+                                        "979a75ea-2363-4823-8373-35a26729dded": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.status",
+                                            "functions": []
+                                        },
+                                        "f4df63f5-7999-4e9e-90b0-f87f65585f09": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.title",
+                                            "functions": []
+                                        },
+                                        "7a525fc5-e121-4a4c-880a-364399bec5b8": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.approver",
+                                            "functions": []
+                                        },
+                                        "705ba900-3a20-4011-886e-428f91039b5b": {
+                                            "variable": "$.0de09626-f169-4e7b-8ce2-1420ac42386a.rejected.decisionMade",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "expression": {
+                                        "AND": [
+                                            {
+                                                "field": "{{{d84a0aac-952b-4441-b270-5eea6d05287f}}}",
+                                                "assertion": "notEmpty"
+                                            },
+                                            {
+                                                "field": "{{{979a75ea-2363-4823-8373-35a26729dded}}}",
+                                                "assertion": "equal",
+                                                "expected": "approved"
+                                            },
+                                            {
+                                                "field": "{{{f4df63f5-7999-4e9e-90b0-f87f65585f09}}}",
+                                                "assertion": "equal",
+                                                "expected": "E2E Slack approval via Auth Hub"
+                                            },
+                                            {
+                                                "field": "{{{7a525fc5-e121-4a4c-880a-364399bec5b8}}}",
+                                                "assertion": "regex",
+                                                "regex": "^[UW][A-Z0-9]+$"
+                                            },
+                                            {
+                                                "field": "{{{705ba900-3a20-4011-886e-428f91039b5b}}}",
+                                                "assertion": "notEmpty"
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": {
+            "type": "appmixer.utils.test.AfterAll",
+            "x": 896,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "9df90c51-af16-4f8d-9cf3-05de1750d9c9": [
+                        "out"
+                    ],
+                    "04b05941-64a3-4f2e-938c-60a929af05d3": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "timeout": 900
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": {
+            "type": "appmixer.slack.list.ArchiveChannel",
+            "label": "Archive channel",
+            "x": 1104,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "transform": {
+                    "in": {
+                        "38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "channel": {
+                                        "68294ef0-e1a9-4b37-8699-1d2412d64f6c": {
+                                            "variable": "$.d3bda34e-c180-497c-88cb-6cccb895d9b1.newChannel.id",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "channel": "{{{68294ef0-e1a9-4b37-8699-1d2412d64f6c}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        },
+        "f323892a-acb0-47a8-914c-bc88bbccefb6": {
+            "type": "appmixer.utils.test.ProcessE2EResults",
+            "x": 1312,
+            "y": 16,
+            "version": "1.0.0",
+            "source": {
+                "in": {
+                    "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": [
+                        "out"
+                    ]
+                }
+            },
+            "config": {
+                "properties": {
+                    "successStoreId": "64f6f1f9193228000754082f",
+                    "failedStoreId": "64f6f1f0193228000754082e"
+                },
+                "transform": {
+                    "in": {
+                        "4cd5c237-8a3b-4e8a-bf3d-41c8e41da398": {
+                            "out": {
+                                "type": "json2new",
+                                "modifiers": {
+                                    "recipients": {},
+                                    "testCase": {},
+                                    "result": {
+                                        "64d59911-7d5c-4ed0-95df-bfa01cba6069": {
+                                            "variable": "$.38576e2c-7a2e-47b6-b8ea-ea8f02a6a3bf.out",
+                                            "functions": []
+                                        }
+                                    }
+                                },
+                                "lambda": {
+                                    "recipients": "test@appmixer.ai",
+                                    "testCase": "E2E Slack - approval round trip via Auth Hub",
+                                    "result": "{{{64d59911-7d5c-4ed0-95df-bfa01cba6069}}}"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "errorHandling": {
+                "autoRetry": false,
+                "onError": "stopFlow"
+            }
+        }
+    },
+    "notes": {
+        "fa986362-83c9-404b-88e7-64e86ac3de32": {
+            "x": 64,
+            "y": 320,
+            "width": 704,
+            "height": 288,
+            "content": "## 👆 Manual: click Approve in Slack\n\n- Run on a tenant whose Slack service goes through **Auth Hub** (dev-automated-00001 → auth-hub.dev.appmixer.ai).\n- The flow creates `#e2e-slack-approval-authhub-<ts>` and posts the approval request there. **Requester and approver are the connected account's user** (channel creator), so the person who connected the account clicks **Approve** within 15 minutes (AfterAll timeout 900 s).\n- Path under test: Slack → Auth Hub `/plugins/appmixer/slack/interactions` (signature check) → forwarded to the tenant (`x-appmixer-forwarded-from-authhub`) → task approved → `approved` port.\n- **Reject** fails the run on purpose (the rejected port is asserted as `approved`). No click → AfterAll times out and the run fails.\n- On failure: Auth Hub logs `slack-plugin-route-interaction-forward-error` / `-missing-host`, tenant logs `slack-plugin-route-interaction-*`. The Slack app's Interactivity Request URL must point to the Auth Hub."
+        }
+    }
+}
